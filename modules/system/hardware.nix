@@ -34,5 +34,11 @@
     open = true;
     nvidiaSettings = true;
   };
+
+  hardware.opentabletdriver = {
+    enable = true;
+    daemon.enable = true;
+  };
+
   services.xserver.videoDrivers = [ "nvidia" ];
 }
