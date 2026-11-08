@@ -257,6 +257,7 @@
     cairo
     pango
     nil
+    rnote
     (
       let
         # 封装一个如同 CLI 命令一般的 rapidocr 工具
