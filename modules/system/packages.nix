@@ -92,7 +92,12 @@
     nvtopPackages.full
     kdePackages.kdenlive
     ncdu
-    splayer-next
+    # splayer-next    # FIXME
+    (splayer-next.overrideAttrs (oldAttrs: {
+      preBuild = (oldAttrs.preBuild or "") + ''
+        unset AWS_LC_SYS_USE_SYSTEM
+      '';
+    }))
     go-musicfox
     scrcpy
     libxshmfence
