@@ -1,5 +1,5 @@
 {
-  config,
+  inputs,
   lib,
   pkgs,
   cachy,
@@ -9,6 +9,50 @@
 # Core boot, kernel, Nix, and low-level system defaults.
 
 {
+  imports = [ inputs.impermanence.nixosModules.impermanence ];
+
+  fileSystems."/" = lib.mkForce {
+    device = "none";
+    fsType = "tmpfs";
+    options = [
+      "defaults"
+      "size=4G"
+      "mode=755"
+    ]; # 必须有 mode=755！
+  };
+
+  fileSystems."/persist" = {
+    device = "/dev/mapper/cryptroot";
+    fsType = "btrfs";
+    options = [
+      "subvol=@persist"
+      "compress=zstd"
+    ];
+    neededForBoot = true;
+  };
+
+  fileSystems."/nix".neededForBoot = true;
+
+  environment.persistence."/persist" = {
+    hideMounts = true;
+    directories = [
+      "/etc/nixos"
+      "/var/log"
+      "/var/lib/nixos"
+      "/var/lib/systemd/coredump"
+      "/var/lib/systemd/timers"
+      "/var/lib/bluetooth"
+      "/etc/NetworkManager/system-connections"
+    ];
+    files = [
+      "/etc/machine-id"
+      "/etc/ssh/ssh_host_ed25519_key"
+      "/etc/ssh/ssh_host_ed25519_key.pub"
+      "/etc/ssh/ssh_host_rsa_key"
+      "/etc/ssh/ssh_host_rsa_key.pub"
+    ];
+  };
+
   nixpkgs.config.problems.handlers = {
     libguestfs.broken = "warn";
   };

@@ -17,6 +17,8 @@
 
     nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
 
+    impermanence.url = "github:nix-community/impermanence";
+
     # nvimdots.url = "github:ayamir/nvimdots";
     # nvimdots.url = "github:frsfallingsand/nvimdots";
     nvimdots.url = "github:frsfallingsand/nvimdots?ref=main";
@@ -44,6 +46,7 @@
       nix-cachyos-kernel,
       nixpkgs-hypr,
       drawing-tablet,
+      impermanence,
       ...
     }@inputs:
     let
@@ -143,6 +146,7 @@
         #specialArgs = { inherit inputs quickshell; };
         specialArgs = {
           inherit
+            inputs
             quickshell
             nvimdotsHMModule
             drawingTabletPkg

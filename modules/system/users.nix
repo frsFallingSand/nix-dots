@@ -28,6 +28,10 @@
     ];
   };
 
+  users.mutableUsers = false;
+  users.users.root.hashedPasswordFile = "/persist/passwords/root";
+  users.users.fgsd.hashedPasswordFile = "/persist/passwords/fgsd";
+
   services.udev.extraRules = ''
     KERNEL=="uinput", GROUP="input", MODE="0660"
   '';
