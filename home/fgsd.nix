@@ -1,5 +1,6 @@
 {
   nvimdotsHMModule,
+  pkgs,
   ...
 }:
 
@@ -32,11 +33,29 @@
 
   programs.git = {
     enable = true;
+
+    signing = {
+      format = "ssh";
+      key = "~/.ssh/id_ed25519_sk_01.pub";
+      signByDefault = true;
+    };
+
     settings = {
       user.name = "frsFallingSand";
       user.email = "frsfallingsand@outlook.com";
       init.defaultBranch = "main";
       pull.rebase = true;
+
+      # 顺便把 git tag 也强制硬件签名（全链路审计）
+      tag.gpgSign = true;
+
+      # 【必配】本地验签白名单：没这行的话 git log --show-signature 会报错不知道谁签的
+      gpg.ssh.allowedSignersFile = toString (
+        pkgs.writeText "allowed_signers" ''
+          frsfallingsand@outlook.com sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIPzxKCCRcLlvTpeqADyAlctFWYu+98/KpiVFe0KreBasAAAABHNzaDo= rp2350-key01
+          frsfallingsand@outlook.com sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAIO776NTFGtn6a6nbwlaHt0wKXFHDC2jS+iPzAzkKdh+GAAAABHNzaDo= rp2350-key02
+        ''
+      );
     };
   };
 
