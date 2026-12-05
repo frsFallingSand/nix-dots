@@ -114,6 +114,13 @@
   ];
   boot.consoleLogLevel = 7;
 
+  boot.initrd.luks.devices."cryptroot" = {
+    device = "/dev/disk/by-uuid/e7754520-7257-4f05-aee2-f9cf884d13a5";
+    allowDiscards = true;
+  };
+
+  hardware.enableAllHardware = true;
+
   systemd.tmpfiles.rules = [
     "d /var/lib/libvirt/isos 0755 qemu-libvirtd kvm -"
     "d /var/lib/libvirt/images 0755 qemu-libvirtd kvm -"
