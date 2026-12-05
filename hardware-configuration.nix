@@ -32,7 +32,6 @@
     fsType = "btrfs";
     options = [
       "subvol=@"
-      "compress=zstd"
       "compress-force=zstd"
     ];
   };
@@ -42,7 +41,6 @@
     fsType = "btrfs";
     options = [
       "subvol=@nix"
-      "compress=zstd"
       "compress-force=zstd"
       "noatime"
     ];
@@ -53,7 +51,6 @@
     fsType = "btrfs";
     options = [
       "subvol=@home"
-      "compress=zstd"
       "compress-force=zstd"
       "noatime"
     ];
