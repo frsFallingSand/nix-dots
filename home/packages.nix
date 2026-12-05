@@ -39,7 +39,7 @@
 
         ### illogical-impulse-basic
         bc # bc
-        uutils-coreutils-noprefix # coreutils
+        # uutils-coreutils-noprefix # coreutils
         cliphist # cliphist
         cmake # cmake
         curlFull # curl
