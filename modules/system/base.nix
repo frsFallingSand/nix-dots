@@ -117,6 +117,11 @@
   boot.initrd.luks.devices."cryptroot" = {
     device = "/dev/disk/by-uuid/e7754520-7257-4f05-aee2-f9cf884d13a5";
     allowDiscards = true;
+
+    crypttabExtraOpts = [
+      "fido2-device=auto"
+      "token-timeout=10s"
+    ];
   };
 
   hardware.enableAllHardware = true;
