@@ -11,7 +11,7 @@
         ## Basic cli tool
         ## inetutils: provides hostname, ifconfig, ping, etc.
         ## libnotify: provides notify-send
-        inetutils
+        # inetutils
         libnotify
 
         ##### Other MISC #####
