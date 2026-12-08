@@ -1,10 +1,37 @@
 {
   pkgs,
+  lib,
   ...
 }:
+let
+  patchCcidScript = pkgs.writeText "patch-ccid.py" ''
+    import plistlib, sys
+    p = sys.argv[1]
+    with open(p, "rb") as f:
+        data = plistlib.load(f)
+    # 防止未来上游 ccid 收录后重复插入
+    if "0x5451" not in data.get("ifdProductID", []):
+        data["ifdVendorID"].append("0x1209")
+        data["ifdProductID"].append("0x5451")
+        data["ifdFriendlyName"].append("RS-Key")
+    with open(p, "wb") as f:
+        plistlib.dump(data, f, sort_keys=False)
+  '';
+
+  ccid-with-rskey = pkgs.ccid.overrideAttrs (old: {
+    postInstall = (old.postInstall or "") + ''
+      plist=$(find "$out" -name Info.plist | head -n1)
+      test -n "$plist"
+      ${pkgs.python3}/bin/python3 ${patchCcidScript} "$plist"
+    '';
+  });
+in
 {
   # 1. 智能卡后台服务（给 OpenPGP / GPG / ykman / rsk 用）
-  services.pcscd.enable = true;
+  services.pcscd = {
+    enable = true;
+    plugins = lib.mkForce [ ccid-with-rskey ];
+  };
   hardware.gpgSmartcards.enable = true;
 
   # 2. FIDO2 与智能卡 udev 权限规则
@@ -45,4 +72,10 @@
     login.u2fAuth = true; # TTY 纯黑框直接敲 root 回车摸一下进！
     polkit-1.u2fAuth = true; # 桌面端图形化提权弹窗也一起免密！
   };
+
+  # 确保 USB CCID 节点与 FIDO2 hidraw 都有完整权限
+  services.udev.extraRules = ''
+    KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="5451", MODE="0660", TAG+="uaccess"
+    SUBSYSTEM=="usb", ATTRS{idVendor}=="1209", ATTRS{idProduct}=="5451", MODE="0660", TAG+="uaccess", ENV{ID_SMARTCARD_READER}="1"
+  '';
 }
