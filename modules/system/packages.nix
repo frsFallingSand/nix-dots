@@ -264,6 +264,13 @@
     nil
     rnote
     google-chrome
+    age
+    qrencode
+    zbar
+    yubikey-manager
+    yubico-piv-tool
+    opensc
+    sops
     (
       let
         # 封装一个如同 CLI 命令一般的 rapidocr 工具
