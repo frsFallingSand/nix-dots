@@ -271,6 +271,9 @@
     yubico-piv-tool
     opensc
     sops
+    xkcdpass
+    diceware
+    keepassxc
     (
       let
         # 封装一个如同 CLI 命令一般的 rapidocr 工具
