@@ -16,7 +16,7 @@
     fsType = "tmpfs";
     options = [
       "defaults"
-      "size=4G"
+      "size=10G"
       "mode=755"
     ]; # 必须有 mode=755！
   };
