@@ -11,6 +11,7 @@
     docker = {
       enable = true;
       daemon.settings = {
+        data-root = "/persist/var/lib/docker";
         features = {
           containerd-snapshotter = false;
         };
