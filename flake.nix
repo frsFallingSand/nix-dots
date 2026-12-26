@@ -172,5 +172,31 @@
           #] ++ generatedModules;
         ];
       };
+      nixosConfigurations.liveIso = nixpkgs.lib.nixosSystem {
+        inherit system;
+        specialArgs = {
+          inherit
+            inputs
+            quickshell
+            nvimdotsHMModule
+            drawingTabletPkg
+            hyprland
+            cachy
+            hypr
+            ;
+        };
+        modules = [
+          ./modules/live-iso.nix
+          home-manager.nixosModules.home-manager
+          {
+            home-manager = {
+              useUserPackages = true;
+              useGlobalPkgs = true;
+              extraSpecialArgs = hmSpecialArgs;
+              users.fgsd = ./home/fgsd.nix;
+            };
+          }
+        ];
+      };
     };
 }
