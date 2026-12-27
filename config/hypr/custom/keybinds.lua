@@ -173,3 +173,58 @@ hl.define_submap("mouse_mode", function()
 	-- 按 Esc 取消并退出
 	hl.bind("escape", hl.dsp.submap("reset"))
 end)
+
+-- =====================================================================
+-- 快捷键 1：为当前活动窗口开启 no_focus（不改动置顶/pin 状态）
+-- 快捷键 2：恢复当前工作区中所有通过该快捷键设置的 no_focus 窗口
+-- =====================================================================
+
+local nofocus_tag = "manual_nofocus"
+
+local function has_tag(win, tag)
+	for _, t in ipairs(win.tags or {}) do
+		if t == tag then
+			return true
+		end
+	end
+	return false
+end
+
+-- 1) 给当前窗口设置 no_focus（同时打上标记以便后续批量恢复）
+hl.bind("SUPER+ALT+P", function()
+	local win = hl.get_active_window()
+	if not win then
+		return
+	end
+
+	if not has_tag(win, nofocus_tag) then
+		hl.dispatch(hl.dsp.window.tag({ tag = "+" .. nofocus_tag, window = win }))
+	end
+	hl.dispatch(hl.dsp.window.set_prop({ prop = "no_focus", value = "1", window = win }))
+end, { description = "Set no_focus on active window" })
+
+-- 2) 恢复当前工作区里所有被标记的 no_focus 窗口
+hl.bind("SUPER+ALT+N", function()
+	local mon = hl.get_active_monitor()
+	local ws = (mon and (mon.active_special_workspace or mon.active_workspace))
+		or hl.get_active_special_workspace()
+		or hl.get_active_workspace()
+
+	if not ws then
+		return
+	end
+
+	local is_special = ws.name and ws.name:sub(1, 8) == "special:"
+
+	for _, win in ipairs(hl.get_windows({ tag = nofocus_tag }) or {}) do
+		local in_current_ws = win.workspace and win.workspace.id == ws.id
+		-- 如果窗口被你用自己的快捷键置顶(pin)了，切工作区后 win.workspace 仍指向原工作区，
+		-- 但它在当前屏幕的所有普通工作区都可见，因此这里一并纳入恢复范围
+		local pinned_on_current_mon = not is_special and win.pinned and mon and win.monitor and win.monitor.id == mon.id
+
+		if in_current_ws or pinned_on_current_mon then
+			hl.dispatch(hl.dsp.window.set_prop({ prop = "no_focus", value = "unset", window = win }))
+			hl.dispatch(hl.dsp.window.tag({ tag = "-" .. nofocus_tag, window = win }))
+		end
+	end
+end, { description = "Restore all no_focus windows in current workspace" })
